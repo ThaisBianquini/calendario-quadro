@@ -211,18 +211,6 @@ async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
   );
 
   criarCalendario();
-
-setInterval(() => {
-    const agora = new Date();
-    if (agora.toDateString() !== hoje.toDateString()) {
-        hoje = agora;
-        document.getElementById("mes").innerText =
-            meses[hoje.getMonth()];
-        document.getElementById("ano").innerText =
-            hoje.getFullYear();
-        criarCalendario();
-    }
-}, 60000);
 }
 
 </script>
@@ -243,23 +231,7 @@ setInterval(() => {
 </div>
 
 <div id="calendar"></div>
-<button id="connectGoogle"
-style="
-position:fixed;
-bottom:20px;
-right:20px;
-width:34px;
-height:34px;
-border-radius:50%;
-border:1px solid rgba(255,255,255,.12);
-background:rgba(255,255,255,.08);
-backdrop-filter:blur(12px);
-color:rgba(255,255,255,.65);
-font-size:18px;
-font-family:Arial,sans-serif;
-cursor:pointer;
-z-index:9999;
-">G</button>
+<button id="connectGoogle" style="position:fixed;bottom:20px;right:20px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);color:rgba(255,255,255,.65);font-size:18px;font-family:Arial,sans-serif;cursor:pointer;z-index:9999;">G</button>
 
 <script>
 
@@ -533,10 +505,8 @@ setInterval(() => {
     const agora = new Date();
     if (agora.toDateString() !== hoje.toDateString()) {
         hoje = agora;
-        document.getElementById("mes").innerText =
-            meses[hoje.getMonth()];
-        document.getElementById("ano").innerText =
-            hoje.getFullYear();
+        document.getElementById("mes").innerText = meses[hoje.getMonth()];
+        document.getElementById("ano").innerText = hoje.getFullYear();
         criarCalendario();
     }
 }, 60000);
