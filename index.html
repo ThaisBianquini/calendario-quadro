@@ -292,12 +292,14 @@ const meses = [
 ];
 
 let hoje = new Date();
+let dataExibida = new Date();
 
-document.getElementById("mes").innerText =
-meses[hoje.getMonth()];
+function atualizarCabecalho(){
+ document.getElementById("mes").innerText = meses[dataExibida.getMonth()];
+ document.getElementById("ano").innerText = dataExibida.getFullYear();
+}
 
-document.getElementById("ano").innerText =
-hoje.getFullYear();
+atualizarCabecalho();
 
 async function criarCalendario(){
 
@@ -306,8 +308,8 @@ async function criarCalendario(){
 
     calendario.innerHTML = "";
 
-    const ano = hoje.getFullYear();
-    const mes = hoje.getMonth();
+    const ano = dataExibida.getFullYear();
+    const mes = dataExibida.getMonth();
     const diaHoje = hoje.getDate();
 
     let primeiro =
@@ -505,9 +507,10 @@ setInterval(() => {
     const agora = new Date();
     if (agora.toDateString() !== hoje.toDateString()) {
         hoje = agora;
-        document.getElementById("mes").innerText = meses[hoje.getMonth()];
-        document.getElementById("ano").innerText = hoje.getFullYear();
+        if (dataExibida.getMonth() === hoje.getMonth() && dataExibida.getFullYear() === hoje.getFullYear()) {
+        atualizarCabecalho();
         criarCalendario();
+      }
     }
 }, 60000);
 
@@ -527,6 +530,30 @@ document.addEventListener("click", e => {
 });
 
 
+
+
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.addEventListener("touchstart", e => {
+    touchStartX = e.changedTouches[0].screenX;
+});
+
+document.addEventListener("touchend", e => {
+    touchEndX = e.changedTouches[0].screenX;
+
+    const diferenca = touchEndX - touchStartX;
+    if (Math.abs(diferenca) < 60) return;
+
+    if (diferenca > 0) {
+        dataExibida.setMonth(dataExibida.getMonth() - 1);
+    } else {
+        dataExibida.setMonth(dataExibida.getMonth() + 1);
+    }
+
+    atualizarCabecalho();
+    criarCalendario();
+});
 
 </script>
 
