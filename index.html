@@ -158,29 +158,15 @@ body::before{
 
 </style>
 
-
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://apis.google.com/js/api.js"></script>
-<script>
+<script src="https://accounts.google.com/gsi/client" async defer>
+// ===== Google OAuth só para a Thais =====
 const CLIENT_ID = "318062473454-ifso2bocjboeecbbboehbb70gv5era6b.apps.googleusercontent.com";
-const SCOPES = "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.readonly";
+const SCOPES = "https://www.googleapis.com/auth/calendar";
 
 let tokenClient;
-let accessToken = localStorage.getItem("artcalendar_token");
+let accessToken = localStorage.getItem("artcalendar_token") || "";
 
 window.addEventListener("load", () => {
-  if (localStorage.getItem("artcalendar_logged")==="1") {
-    const s = document.getElementById("login-screen");
-    if (s) s.style.display = "none";
-  }
-
-  if (window.google?.accounts?.id) {
-    google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: handleCredentialResponse
-    });
-  }
-
   if (window.google?.accounts?.oauth2) {
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
@@ -188,27 +174,22 @@ window.addEventListener("load", () => {
       callback: (resp) => {
         accessToken = resp.access_token;
         localStorage.setItem("artcalendar_token", accessToken);
-        console.log("Token recebido");
+        alert("Google Calendar conectado!");
       }
     });
   }
+
+  const btn = document.getElementById("connectGoogle");
+  if (btn) {
+    btn.onclick = () => {
+      if (tokenClient) tokenClient.requestAccessToken();
+    };
+  }
 });
 
-function handleCredentialResponse(){
-  localStorage.setItem("artcalendar_logged","1");
-  const s = document.getElementById("login-screen");
-  if (s) s.style.display = "none";
-  setTimeout(() => solicitarPermissaoCalendario(), 500);
-}
-
-function solicitarPermissaoCalendario(){
-  if (!tokenClient) return;
-  tokenClient.requestAccessToken();
-}
-
 async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
-  if (!accessToken) {
-    solicitarPermissaoCalendario();
+  if(!accessToken){
+    alert("Clique em Conectar Google primeiro.");
     return;
   }
 
@@ -219,32 +200,21 @@ async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
   await fetch(
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`,
     {
-      method: "PATCH",
-      headers: {
-        "Authorization": "Bearer " + accessToken,
-        "Content-Type": "application/json"
+      method:"PATCH",
+      headers:{
+        "Authorization":"Bearer " + accessToken,
+        "Content-Type":"application/json"
       },
       body: JSON.stringify({summary: novoTitulo})
     }
   );
-}
-</script>
 
+  criarCalendario();
+}
+
+</script>
 </head>
 <body>
-
-<div id="login-screen" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);backdrop-filter:blur(2px);">
-<div style="width:320px;padding:25px;border-radius:22px;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);text-align:center;color:white;">
-<div style="font-size:64px;font-style:italic;opacity:.9;">Art</div>
-<div style="font-size:26px;margin-top:-10px;opacity:.8;">Calendar</div>
-<div id="google-signin" style="margin:30px 0;"></div>
-<div style="font-size:12px;opacity:.8;">
-Created by Thais Bianquini<br>
-Instagram: @thaisbianquini
-</div>
-</div>
-</div>
-
 
 <div id="mes"></div>
 <div id="ano"></div>
@@ -260,6 +230,7 @@ Instagram: @thaisbianquini
 </div>
 
 <div id="calendar"></div>
+<button id="connectGoogle" style="position:fixed;bottom:20px;right:20px;z-index:9999;padding:10px 16px;border-radius:20px;border:none;background:rgba(255,255,255,.2);color:white;backdrop-filter:blur(10px);cursor:pointer;">Conectar Google</button>
 
 <script>
 
@@ -438,7 +409,7 @@ async function criarCalendario(){
 
                 <div
             
-                    class="evento"
+                    class="evento" data-calendar="${calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}"
             
                     style="
             
@@ -506,7 +477,7 @@ async function criarCalendario(){
             
             ) {
                 htmlEventos += `
-                    <div class="evento">
+                    <div class="evento" data-calendar="${calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}">
                         • ${ev.summary}
                     </div>
                 `;
@@ -528,35 +499,74 @@ criarCalendario();
 
 document.addEventListener("click", e => {
     const evento = e.target.closest(".evento");
-    if(evento){
-        evento.classList.toggle("concluido");
+    if(!evento) return;
+
+    evento.classList.toggle("concluido");
+
+    const calendarId = evento.dataset.calendar;
+    const eventId = evento.dataset.event;
+    const titulo = decodeURIComponent(evento.dataset.title || "");
+
+    if(calendarId && eventId){
+        marcarEventoComoDone(calendarId, eventId, titulo);
     }
 });
 
 
+// ===== Google OAuth só para a Thais =====
+const CLIENT_ID = "318062473454-ifso2bocjboeecbbboehbb70gv5era6b.apps.googleusercontent.com";
+const SCOPES = "https://www.googleapis.com/auth/calendar";
+
+let tokenClient;
+let accessToken = localStorage.getItem("artcalendar_token") || "";
 
 window.addEventListener("load", () => {
-  if (localStorage.getItem("artcalendar_logged")==="1") {
-    const s=document.getElementById("login-screen");
-    if(s) s.style.display="none";
+  if (window.google?.accounts?.oauth2) {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: (resp) => {
+        accessToken = resp.access_token;
+        localStorage.setItem("artcalendar_token", accessToken);
+        alert("Google Calendar conectado!");
+      }
+    });
   }
 
-  if (window.google?.accounts?.id) {
-    google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: handleCredentialResponse
-    });
-
-    google.accounts.id.renderButton(
-      document.getElementById("google-signin"),
-      {theme:"outline",size:"large",text:"signin_with",width:250}
-    );
+  const btn = document.getElementById("connectGoogle");
+  if (btn) {
+    btn.onclick = () => {
+      if (tokenClient) tokenClient.requestAccessToken();
+    };
   }
 });
- 
+
+async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
+  if(!accessToken){
+    alert("Clique em Conectar Google primeiro.");
+    return;
+  }
+
+  const novoTitulo = tituloAtual.includes(" - Done")
+    ? tituloAtual.replace(" - Done","")
+    : tituloAtual + " - Done";
+
+  await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`,
+    {
+      method:"PATCH",
+      headers:{
+        "Authorization":"Bearer " + accessToken,
+        "Content-Type":"application/json"
+      },
+      body: JSON.stringify({summary: novoTitulo})
+    }
+  );
+
+  criarCalendario();
+}
 
 </script>
 
 </body>
 </html>
- 
