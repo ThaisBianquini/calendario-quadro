@@ -413,7 +413,7 @@ async function criarCalendario(){
 
                 <div
             
-                    class="evento" data-calendar="${ev._calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}"
+                    class="evento ${ev.summary.includes(' - Done') ? 'concluido' : ''}" data-calendar="${ev._calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}"
             
                     style="
             
@@ -425,7 +425,7 @@ async function criarCalendario(){
             
                 >
             
-                    • ${ev.summary}
+                    • ${ev.summary.replace(" - Done","")}
             
                 </div>
             
@@ -481,8 +481,8 @@ async function criarCalendario(){
             
             ) {
                 htmlEventos += `
-                    <div class="evento" data-calendar="${ev._calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}">
-                        • ${ev.summary}
+                    <div class="evento ${ev.summary.includes(' - Done') ? 'concluido' : ''}" data-calendar="${ev._calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}">
+                        • ${ev.summary.replace(" - Done","")}
                     </div>
                 `;
             }
