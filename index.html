@@ -183,7 +183,65 @@ window.addEventListener("load", () => {
 function handleCredentialResponse(response){
   localStorage.setItem("artcalendar_logged","1");
   document.getElementById("login-screen").style.display="none";
-  alert("Login conectado! O próximo passo será sincronizar a edição dos eventos.");
+  solicitarPermissaoCalendario();
+}
+
+
+// ===== Google Calendar OAuth (base pronta) =====
+const SCOPES = "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.readonly";
+let tokenClient;
+let accessToken = null;
+
+window.addEventListener("load", () => {
+  if (window.google?.accounts?.oauth2) {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: (resp) => {
+        accessToken = resp.access_token;
+        localStorage.setItem("artcalendar_token", accessToken);
+        console.log("Token recebido");
+      }
+    });
+  }
+
+  const saved = localStorage.getItem("artcalendar_token");
+  if(saved) accessToken = saved;
+});
+
+function solicitarPermissaoCalendario(){
+  if(!tokenClient){
+    alert("Google ainda está carregando.");
+    return;
+  }
+  tokenClient.requestAccessToken();
+}
+
+async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
+  if(!accessToken){
+    solicitarPermissaoCalendario();
+    return;
+  }
+
+  const novoTitulo = tituloAtual.includes(" - Done")
+    ? tituloAtual.replace(" - Done","")
+    : tituloAtual + " - Done";
+
+  await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`,
+    {
+      method:"PATCH",
+      headers:{
+        "Authorization":"Bearer " + accessToken,
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        summary: novoTitulo
+      })
+    }
+  );
+
+  criarCalendario();
 }
 
 </script>
@@ -212,7 +270,7 @@ window.addEventListener("load", () => {
 function handleCredentialResponse(response){
   localStorage.setItem("artcalendar_logged","1");
   document.getElementById("login-screen").style.display="none";
-  alert("Login conectado! O próximo passo será sincronizar a edição dos eventos.");
+  solicitarPermissaoCalendario();
 }
 
 </script>
@@ -544,7 +602,7 @@ window.addEventListener("load", () => {
 function handleCredentialResponse(response){
   localStorage.setItem("artcalendar_logged","1");
   document.getElementById("login-screen").style.display="none";
-  alert("Login conectado! O próximo passo será sincronizar a edição dos eventos.");
+  solicitarPermissaoCalendario();
 }
 
 </script>
