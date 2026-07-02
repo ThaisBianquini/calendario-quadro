@@ -534,7 +534,6 @@ document.addEventListener("click", e => {
 });
 
 
-const CLIENT_ID = "318062473454-ifso2bocjboeecbbboehbb70gv5era6b.apps.googleusercontent.com";
 
 window.addEventListener("load", () => {
   if (localStorage.getItem("artcalendar_logged")==="1") {
@@ -555,11 +554,6 @@ window.addEventListener("load", () => {
   }
 });
 
-function handleCredentialResponse(response){
-  localStorage.setItem("artcalendar_logged","1");
-  document.getElementById("login-screen").style.display="none";
-  solicitarPermissaoCalendario();
-}
 
 </script>
 
