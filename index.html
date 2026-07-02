@@ -158,13 +158,20 @@ body::before{
 
 </style>
 
-<script src="https://accounts.google.com/gsi/client" async defer>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js"></script>
+<script>
 const CLIENT_ID = "318062473454-ifso2bocjboeecbbboehbb70gv5era6b.apps.googleusercontent.com";
+const SCOPES = "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.readonly";
+
+let tokenClient;
+let accessToken = localStorage.getItem("artcalendar_token");
 
 window.addEventListener("load", () => {
   if (localStorage.getItem("artcalendar_logged")==="1") {
-    const s=document.getElementById("login-screen");
-    if(s) s.style.display="none";
+    const s = document.getElementById("login-screen");
+    if (s) s.style.display = "none";
   }
 
   if (window.google?.accounts?.id) {
@@ -172,27 +179,8 @@ window.addEventListener("load", () => {
       client_id: CLIENT_ID,
       callback: handleCredentialResponse
     });
-
-    google.accounts.id.renderButton(
-      document.getElementById("google-signin"),
-      {theme:"outline",size:"large",text:"signin_with",width:250}
-    );
   }
-});
 
-function handleCredentialResponse(response){
-  localStorage.setItem("artcalendar_logged","1");
-  document.getElementById("login-screen").style.display="none";
-  solicitarPermissaoCalendario();
-}
-
-
-// ===== Google Calendar OAuth (base pronta) =====
-const SCOPES = "https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/calendar.readonly";
-let tokenClient;
-let accessToken = null;
-
-window.addEventListener("load", () => {
   if (window.google?.accounts?.oauth2) {
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
@@ -204,21 +192,22 @@ window.addEventListener("load", () => {
       }
     });
   }
-
-  const saved = localStorage.getItem("artcalendar_token");
-  if(saved) accessToken = saved;
 });
 
+function handleCredentialResponse(){
+  localStorage.setItem("artcalendar_logged","1");
+  const s = document.getElementById("login-screen");
+  if (s) s.style.display = "none";
+  setTimeout(() => solicitarPermissaoCalendario(), 500);
+}
+
 function solicitarPermissaoCalendario(){
-  if(!tokenClient){
-    alert("Google ainda está carregando.");
-    return;
-  }
+  if (!tokenClient) return;
   tokenClient.requestAccessToken();
 }
 
 async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
-  if(!accessToken){
+  if (!accessToken) {
     solicitarPermissaoCalendario();
     return;
   }
@@ -230,50 +219,17 @@ async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
   await fetch(
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`,
     {
-      method:"PATCH",
-      headers:{
-        "Authorization":"Bearer " + accessToken,
-        "Content-Type":"application/json"
+      method: "PATCH",
+      headers: {
+        "Authorization": "Bearer " + accessToken,
+        "Content-Type": "application/json"
       },
-      body:JSON.stringify({
-        summary: novoTitulo
-      })
+      body: JSON.stringify({summary: novoTitulo})
     }
   );
-
-  criarCalendario();
 }
-
 </script>
-<script src="https://apis.google.com/js/api.js">
-const CLIENT_ID = "318062473454-ifso2bocjboeecbbboehbb70gv5era6b.apps.googleusercontent.com";
 
-window.addEventListener("load", () => {
-  if (localStorage.getItem("artcalendar_logged")==="1") {
-    const s=document.getElementById("login-screen");
-    if(s) s.style.display="none";
-  }
-
-  if (window.google?.accounts?.id) {
-    google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: handleCredentialResponse
-    });
-
-    google.accounts.id.renderButton(
-      document.getElementById("google-signin"),
-      {theme:"outline",size:"large",text:"signin_with",width:250}
-    );
-  }
-});
-
-function handleCredentialResponse(response){
-  localStorage.setItem("artcalendar_logged","1");
-  document.getElementById("login-screen").style.display="none";
-  solicitarPermissaoCalendario();
-}
-
-</script>
 </head>
 <body>
 
