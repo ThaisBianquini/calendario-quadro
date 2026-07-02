@@ -158,7 +158,8 @@ body::before{
 
 </style>
 
-<script src="https://accounts.google.com/gsi/client" async defer>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
 // ===== Google OAuth só para a Thais =====
 const CLIENT_ID = "318062473454-ifso2bocjboeecbbboehbb70gv5era6b.apps.googleusercontent.com";
 const SCOPES = "https://www.googleapis.com/auth/calendar";
@@ -333,7 +334,10 @@ async function criarCalendario(){
             );
 
             const dados = await resposta.json();
-            eventos.push(...(dados.items || []));
+            (dados.items || []).forEach(ev => {
+                ev._calendarId = calendarId;
+                eventos.push(ev);
+            });
         }
 
     }catch(e){
@@ -409,7 +413,7 @@ async function criarCalendario(){
 
                 <div
             
-                    class="evento" data-calendar="${calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}"
+                    class="evento" data-calendar="${ev._calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}"
             
                     style="
             
@@ -477,7 +481,7 @@ async function criarCalendario(){
             
             ) {
                 htmlEventos += `
-                    <div class="evento" data-calendar="${calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}">
+                    <div class="evento" data-calendar="${ev._calendarId}" data-event="${ev.id}" data-title="${encodeURIComponent(ev.summary)}">
                         • ${ev.summary}
                     </div>
                 `;
@@ -513,58 +517,6 @@ document.addEventListener("click", e => {
 });
 
 
-// ===== Google OAuth só para a Thais =====
-const CLIENT_ID = "318062473454-ifso2bocjboeecbbboehbb70gv5era6b.apps.googleusercontent.com";
-const SCOPES = "https://www.googleapis.com/auth/calendar";
-
-let tokenClient;
-let accessToken = localStorage.getItem("artcalendar_token") || "";
-
-window.addEventListener("load", () => {
-  if (window.google?.accounts?.oauth2) {
-    tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID,
-      scope: SCOPES,
-      callback: (resp) => {
-        accessToken = resp.access_token;
-        localStorage.setItem("artcalendar_token", accessToken);
-        alert("Google Calendar conectado!");
-      }
-    });
-  }
-
-  const btn = document.getElementById("connectGoogle");
-  if (btn) {
-    btn.onclick = () => {
-      if (tokenClient) tokenClient.requestAccessToken();
-    };
-  }
-});
-
-async function marcarEventoComoDone(calendarId, eventId, tituloAtual){
-  if(!accessToken){
-    alert("Clique em Conectar Google primeiro.");
-    return;
-  }
-
-  const novoTitulo = tituloAtual.includes(" - Done")
-    ? tituloAtual.replace(" - Done","")
-    : tituloAtual + " - Done";
-
-  await fetch(
-    `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/${eventId}`,
-    {
-      method:"PATCH",
-      headers:{
-        "Authorization":"Bearer " + accessToken,
-        "Content-Type":"application/json"
-      },
-      body: JSON.stringify({summary: novoTitulo})
-    }
-  );
-
-  criarCalendario();
-}
 
 </script>
 
